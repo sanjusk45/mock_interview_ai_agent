@@ -1,0 +1,9 @@
+flask
+flask-cors
+python-dotenv
+requests
+edge-tts
+pypdf
+python-docx
+opencv-python-headless
+numpy

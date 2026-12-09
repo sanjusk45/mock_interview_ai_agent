@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Interview Portal | Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container system-lobby">
+    <div class="welcome-card">
+        <h1>AI Mock Interview System</h1>
+        <p class="subtitle">Evaluate your software engineering core fundamentals with automated cloud assessment telemetry.</p>
+        
+        <hr class="divider">
+        
+        <div class="rules-section">
+            <h3>📋 System Requirements & Rules:</h3>
+            <ul>
+                <li><strong>Dynamic Transcription:</strong> Click the mic icon, articulate clearly, and click again to confirm raw input parsing.</li>
+                <li><strong>Real-time Evaluation:</strong> Every answer is evaluated on structure and depth via an asynchronous thread task.</li>
+                <li><strong>Adaptive Context Tracking:</strong> Explaining your projects triggers up to 3 sharp technical follow-up questions automatically.</li>
+                <li><strong>Simplification Logic:</strong> If a technical question is confusing, type or say <em>"I don't understand"</em> or <em>"Please clarify"</em> to receive a simplified rephrasing.</li>
+            </ul>
+        </div>
+        
+        <div class="action-wrapper">
+            <a href="/interview" class="btn start-btn neon-pulse">Proceed to Interview Room →</a>
+            <a href="/upload" class="btn start-btn" style="background:#3a506b;">📤 Upload Questions</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

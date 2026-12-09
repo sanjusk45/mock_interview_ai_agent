@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload Interview Questions</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .upload-card { text-align: left; }
+        .upload-card h3 { color: #64dfdf; margin-bottom: 4px; }
+        .upload-card p.hint { font-size: 13px; color: #a9b4c2; margin-top: 0; }
+        .upload-card input[type="file"] {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            color: #f4f5f6;
+        }
+        .upload-status { font-size: 13px; margin-top: 8px; min-height: 18px; }
+        .upload-status.ok { color: #4ade80; }
+        .upload-status.err { color: #f87171; }
+        textarea.preview {
+            width: 100%;
+            height: 90px;
+            background: #0b132b;
+            color: #cbd5e1;
+            border: 1px solid #3a506b;
+            border-radius: 8px;
+            font-size: 12px;
+            padding: 8px;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📤 Upload Interview Questions</h1>
+    <p class="subtitle" style="text-align:center;">
+        Upload a file for any round below (.txt, .pdf, or .docx) — an AI agent
+        reads the file and pulls out the actual questions for you, however
+        they're formatted. Each round's file is kept separate, so questions
+        never get mixed between rounds. If you don't upload anything for a
+        round, it falls back to the question bank / defaults.
+    </p>
+
+    <!-- MCQ round upload -->
+    <div class="card upload-card">
+        <h3>📝 Round 1 — MCQ Questions</h3>
+        <p class="hint">
+            Upload a .txt, .pdf, or .docx containing multiple-choice questions.
+            The AI agent extracts each question, its options, and the correct
+            answer (if the file doesn't mark one, the AI works it out itself).
+        </p>
+        <input type="file" id="mcq-file" accept=".txt,.pdf,.docx">
+        <button class="btn" id="mcq-upload-btn" style="background:#7c3aed;color:#fff;">Upload MCQ Questions</button>
+        <div class="upload-status" id="mcq-status"></div>
+    </div>
+
+    <!-- Voice round upload -->
+    <div class="card upload-card">
+        <h3>🎙️ Round 2 — Voice Questions</h3>
+        <p class="hint">
+            Upload a .txt, .pdf, or .docx with interview questions in any
+            format — the AI agent finds the questions for you.
+        </p>
+        <textarea class="preview" readonly placeholder="Example:&#10;Tell me about a challenging project you worked on.&#10;Explain the difference between REST and GraphQL.">Tell me about a challenging project you worked on.
+Explain the difference between REST and GraphQL.
+How do you handle disagreements within a team?</textarea>
+        <input type="file" id="voice-file" accept=".txt,.pdf,.docx">
+        <button class="btn" id="voice-upload-btn" style="background:#059669;color:#fff;">Upload Voice Questions</button>
+        <div class="upload-status" id="voice-status"></div>
+    </div>
+
+    <!-- Coding round upload -->
+    <div class="card upload-card">
+        <h3>💻 Round 3 — Coding Questions</h3>
+        <p class="hint">
+            Upload a .txt, .pdf, or .docx with coding problems. If a problem
+            has a clear title, the AI agent keeps it separate from the full
+            problem statement.
+        </p>
+        <textarea class="preview" readonly placeholder="Example:&#10;Reverse a string :: Write a function that reverses a string in place.">Reverse a string :: Write a function that reverses a string in place without using built-in reverse.
+FizzBuzz :: Print numbers 1 to 100, replacing multiples of 3 with Fizz and 5 with Buzz.</textarea>
+        <input type="file" id="coding-file" accept=".txt,.pdf,.docx">
+        <button class="btn" id="coding-upload-btn" style="background:#007bff;color:#fff;">Upload Coding Questions</button>
+        <div class="upload-status" id="coding-status"></div>
+    </div>
+
+    <div class="action-wrapper" style="text-align:center; margin-top:20px;">
+        <a href="/interview" class="btn start-btn">Go to Interview Room →</a>
+    </div>
+</div>
+
+<script>
+async function uploadFile(roundKey, fileInputId, statusId, roundLabel) {
+    const input = document.getElementById(fileInputId);
+    const statusEl = document.getElementById(statusId);
+    const file = input.files[0];
+
+    if (!file) {
+        statusEl.textContent = "Please choose a .txt, .pdf, or .docx file first.";
+        statusEl.className = "upload-status err";
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("questions_file", file);
+    formData.append("round_key", roundKey);
+    formData.append("mode", "replace");
+
+    statusEl.textContent = "Reading file and extracting questions...";
+    statusEl.className = "upload-status";
+
+    try {
+        const res = await fetch("/upload_questions", { method: "POST", body: formData });
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+            statusEl.textContent = "❌ " + (data.error || "Upload failed");
+            statusEl.className = "upload-status err";
+            return;
+        }
+
+        statusEl.textContent = `✅ ${data.questions_added} question(s) saved for ${roundLabel}.`;
+        statusEl.className = "upload-status ok";
+    } catch (err) {
+        statusEl.textContent = "❌ " + err.message;
+        statusEl.className = "upload-status err";
+    }
+}
+
+document.getElementById("mcq-upload-btn").addEventListener("click", () => uploadFile("mcq", "mcq-file", "mcq-status", "Round 1 — MCQ"));
+document.getElementById("voice-upload-btn").addEventListener("click", () => uploadFile("voice", "voice-file", "voice-status", "Round 2 — Voice"));
+document.getElementById("coding-upload-btn").addEventListener("click", () => uploadFile("coding", "coding-file", "coding-status", "Round 3 — Coding"));
+</script>
+
+</body>
+</html>

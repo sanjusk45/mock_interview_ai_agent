@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mock Interview</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* ── Code Editor ── */
+        #code-editor-section {
+            display: none;
+            margin-top: 16px;
+        }
+        #code-editor {
+            width: 100%;
+            height: 220px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 12px;
+            resize: none;
+            outline: none;
+            user-select: none;
+        }
+        #code-editor::selection { background: transparent; }
+
+        /* ── MCQ Options ── */
+        #mcq-section { display: none; margin-top: 16px; }
+        .mcq-option {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 16px;
+            margin: 6px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #fff;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .mcq-option:hover { border-color: #6366f1; background: #eef2ff; }
+        .mcq-option.selected { border-color: #6366f1; background: #eef2ff; font-weight: 600; }
+
+        /* ── Round badge ── */
+        #round-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: #6366f1;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        /* ── Progress ── */
+        #progress-bar-wrap {
+            background: #e5e7eb;
+            border-radius: 99px;
+            height: 6px;
+            margin: 8px 0 16px;
+        }
+        #progress-bar {
+            height: 6px;
+            border-radius: 99px;
+            background: #6366f1;
+            transition: width 0.3s;
+            width: 0%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="interview-container">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>🎤 AI Mock Interview</h1>
+        <span id="round-badge">Round 1 — MCQ</span>
+        <div id="progress-bar-wrap">
+            <div id="progress-bar"></div>
+        </div>
+        <p id="question-counter" style="font-size:12px; color:#6b7280;">Question 1 of 30</p>
+    </div>
+
+    <!-- Start Section -->
+    <div id="start-section">
+        <button id="start-interview-btn" class="btn btn-primary">
+            ▶ Start Interview
+        </button>
+    </div>
+
+    <!-- Interview Section -->
+    <div id="interview-section" style="display:none;">
+
+        <!-- Question -->
+        <div class="question-box">
+            <p id="question-text">Loading question...</p>
+        </div>
+
+        <!-- MCQ Options -->
+        <div id="mcq-section">
+            <div id="mcq-options"></div>
+            <button id="submit-mcq-btn" class="btn btn-primary" style="margin-top:10px;" disabled>
+                Confirm Answer
+            </button>
+        </div>
+
+        <!-- Voice Section -->
+        <div id="voice-section" style="display:none;">
+            <p id="recording-status" style="color:#6b7280; font-size:14px;">Waiting...</p>
+            <p id="transcript-text" style="font-style:italic; color:#374151; font-size:13px;"></p>
+            <div style="display:flex; gap:10px; margin-top:12px;">
+                <button id="start-btn" class="btn btn-secondary">🎙️ Start Recording</button>
+                <button id="stop-btn" class="btn btn-danger" style="display:none;">⏹ Stop</button>
+            </div>
+        </div>
+
+        <!-- Coding Section -->
+        <div id="code-editor-section">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:12px; color:#6b7280;">Python</span>
+                <span style="font-size:11px; color:#ef4444; font-weight:600;">Copy-paste disabled</span>
+            </div>
+            <textarea
+                id="code-editor"
+                placeholder="Type your solution here..."
+                onpaste="return false;"
+                oncopy="return false;"
+                oncut="return false;"
+            ></textarea>
+            <button id="submit-code-btn" class="btn btn-primary" style="margin-top:10px;">
+                Submit Code
+            </button>
+        </div>
+
+        <!-- Feedback -->
+        <div id="feedback-box" style="margin-top:16px; display:none;">
+            <p style="font-size:12px; font-weight:600; color:#6b7280;">FEEDBACK</p>
+            <p id="feedback-text" style="font-size:13px; color:#374151;"></p>
+        </div>
+    </div>
+
+    <!-- Summary Section -->
+    <div id="summary-section"></div>
+
+</div>
+
+<script src="/static/script.js"></script>
+<script>
+// ── MCQ Handler ───────────────────────────────────────────────────
+let selectedMcqOption = null;
+
+function renderMcqOptions(options) {
+    const container = document.getElementById('mcq-options');
+    container.innerHTML = '';
+    selectedMcqOption = null;
+    document.getElementById('submit-mcq-btn').disabled = true;
+
+    options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'mcq-option';
+        btn.innerHTML = `<strong>${opt.id.toUpperCase()}.</strong> ${opt.label}`;
+        btn.onclick = () => {
+            document.querySelectorAll('.mcq-option').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedMcqOption = opt.id;
+            document.getElementById('submit-mcq-btn').disabled = false;
+        };
+        container.appendChild(btn);
+    });
+}
+
+document.getElementById('submit-mcq-btn').addEventListener('click', async () => {
+    if (!selectedMcqOption) return;
+    await submitAnswer(selectedMcqOption);
+});
+
+document.getElementById('submit-code-btn').addEventListener('click', async () => {
+    const code = document.getElementById('code-editor').value.trim();
+    if (!code) { alert('Please write your solution before submitting.'); return; }
+    await submitAnswer(code);
+});
+
+// ── Show correct section based on question type ───────────────────
+function showQuestionSection(type, options) {
+    document.getElementById('mcq-section').style.display = 'none';
+    document.getElementById('voice-section').style.display = 'none';
+    document.getElementById('code-editor-section').style.display = 'none';
+
+    if (type === 'MCQ') {
+        document.getElementById('mcq-section').style.display = 'block';
+        if (options && options.length) renderMcqOptions(options);
+    } else if (type === 'Coding') {
+        document.getElementById('code-editor-section').style.display = 'block';
+        document.getElementById('code-editor').value = '';
+    } else {
+        // Voice, Technical, Conceptual etc.
+        document.getElementById('voice-section').style.display = 'block';
+    }
+}
+
+// ── Update round badge and progress ──────────────────────────────
+function updateProgress(roundLabel, questionNum, totalQuestions) {
+    document.getElementById('round-badge').innerText = roundLabel || 'Round 1';
+    document.getElementById('question-counter').innerText = `Question ${questionNum} of ${totalQuestions}`;
+    const pct = totalQuestions > 0 ? (questionNum / totalQuestions) * 100 : 0;
+    document.getElementById('progress-bar').style.width = pct + '%';
+}
+</script>
+</body>
+</html>

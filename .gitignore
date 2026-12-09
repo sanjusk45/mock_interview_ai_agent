@@ -1,0 +1,7 @@
+*.mp4
+*.wav
+*.webm
+uploads/
+__pycache__/
+.env
+*.log
